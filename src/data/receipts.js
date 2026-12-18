@@ -3,10 +3,11 @@
 
 export const BASIS = '건설업 산업안전보건관리비 계상 및 사용기준(고시)'
 
+// label: 설명용 문구, stamp: 도장에 찍히는 글자
 export const VERDICT = {
-  ok: { label: '사용 가능', tone: 'ok' },
-  no: { label: '사용 불가', tone: 'no' },
-  unsure: { label: '확인 필요', tone: 'unsure' },
+  ok: { label: '사용 가능', stamp: '적합', tone: 'ok' },
+  no: { label: '사용 불가', stamp: '부적합', tone: 'no' },
+  unsure: { label: '확인 필요', stamp: '확인요', tone: 'unsure' },
 }
 
 export const receipts = [
@@ -18,7 +19,7 @@ export const receipts = [
     date: '2027-05-03',
     verdict: 'ok',
     category: '보호구',
-    reason: '현장 근로자에게 지급하는 보호구 구매로 보입니다.',
+    reason: '근로자에게 나눠 주는 보호구라 산안비로 쓸 수 있어요.',
     basis: `${BASIS} – '보호구' 항목 (예시)`,
   },
   {
@@ -29,7 +30,7 @@ export const receipts = [
     date: '2027-05-04',
     verdict: 'no',
     category: '공사용 공구',
-    reason: '공사 작업에 쓰는 공구는 안전 목적 지출로 보기 어렵습니다. 일반 공사비로 처리하세요.',
+    reason: '드릴은 작업용 공구라 안전 목적 지출로 보기 어려워요. 일반 공사비로 넣어 주세요.',
     basis: `${BASIS} – 사용 범위 (예시). 과거 적발 사례: 공구 구매`,
   },
   {
@@ -40,7 +41,7 @@ export const receipts = [
     date: '2027-05-06',
     verdict: 'no',
     category: '행사·기념품',
-    reason: '근로자 보호가 아니라 행사·기념 목적입니다. 대표적인 목적 외 사용 사례입니다.',
+    reason: '손님에게 주는 기념품이라 근로자 보호와는 관계가 없어요. 실제로 자주 적발되는 사례예요.',
     basis: `${BASIS} – 사용 범위 (예시). 과거 적발 사례: 내빈용 안전모·기념품`,
   },
   {
@@ -51,7 +52,7 @@ export const receipts = [
     date: '2027-05-08',
     verdict: 'ok',
     category: '안전시설비',
-    reason: '추락 방지용 안전시설 설치 자재로 보입니다.',
+    reason: '개구부 추락을 막는 안전시설 자재라 산안비로 쓸 수 있어요.',
     basis: `${BASIS} – '안전시설비' 항목 (예시)`,
   },
   {
@@ -62,7 +63,7 @@ export const receipts = [
     date: '2027-05-10',
     verdict: 'unsure',
     category: '스마트 안전장비',
-    reason: '스마트 안전장비는 한도 안에서만 인정될 수 있습니다. 이번 현장의 한도와 용도(안전 감시 vs 도난 방지)를 원청과 확인하세요.',
+    reason: '스마트 안전장비는 한도 안에서만 인정돼요. 이 CCTV가 안전 감시용인지 도난 방지용인지, 이번 현장 한도가 남았는지 원청과 확인해 보세요.',
     basis: `${BASIS} – 스마트 안전시설·장비 구매·임대 (예시)`,
   },
   {
@@ -73,7 +74,7 @@ export const receipts = [
     date: '2027-05-12',
     verdict: 'ok',
     category: '안전보건교육비',
-    reason: '근로자 대상 안전교육 비용으로 보입니다.',
+    reason: '근로자 대상 안전교육 비용이라 산안비로 쓸 수 있어요.',
     basis: `${BASIS} – '안전보건교육비' 항목 (예시)`,
   },
   {
@@ -84,7 +85,7 @@ export const receipts = [
     date: '2027-05-14',
     verdict: 'unsure',
     category: '건강장해 예방',
-    reason: '근로자 건강장해 예방 목적이면 인정될 수 있지만, 일반 복리후생과 구분이 애매합니다. 원청 확인을 권합니다.',
+    reason: '폭염 대비라면 건강장해 예방으로 볼 수 있지만, 일반 간식과 구분이 애매해요. 원청에 한 번 물어보는 게 안전해요.',
     basis: `${BASIS} – 근로자 건강장해 예방 (예시)`,
   },
 ]

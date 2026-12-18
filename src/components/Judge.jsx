@@ -1,102 +1,127 @@
 import { useEffect, useRef, useState } from 'react'
-import { receipts, won } from '../data/receipts.js'
-import StatusPill from './StatusPill.jsx'
+import { receipts, VERDICT } from '../data/receipts.js'
+import Receipt from './Receipt.jsx'
+import Stamp from './Stamp.jsx'
+
+const STAMP_DELAY = 450 // 영수증이 판정대에 놓이고 도장이 찍히기까지(ms)
 
 export default function Judge({ entries, onAdd, onGoStatement }) {
-  const [selectedId, setSelectedId] = useState(null)
-  const [phase, setPhase] = useState('idle') // idle | loading | done
+  const [deskId, setDeskId] = useState(null)
+  const [phase, setPhase] = useState('empty') // empty | placed | stamped
+  const [dragOver, setDragOver] = useState(false)
   const timer = useRef(null)
-  const resultRef = useRef(null)
+  const deskRef = useRef(null)
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
-  const selected = receipts.find((r) => r.id === selectedId)
-  const alreadyAdded = selected && entries.some((e) => e.id === selected.id)
+  const onDesk = receipts.find((r) => r.id === deskId)
+  const statusOf = (id) => entries.find((e) => e.id === id)?.status
 
-  const pick = (id) => {
+  // 영수증을 판정대에 올린다. 끌어다 놓기와 클릭·키보드 모두 여기로 온다.
+  const place = (id) => {
     clearTimeout(timer.current)
-    setSelectedId(id)
-    setPhase('idle')
-    // 모바일에서는 결과 영역이 목록 아래에 있으므로 그쪽으로 스크롤한다.
+    setDeskId(id)
+    setPhase('placed')
+    timer.current = setTimeout(() => setPhase('stamped'), STAMP_DELAY)
     if (window.matchMedia('(max-width: 760px)').matches) {
-      resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      deskRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
     }
   }
 
-  const statusOf = (id) => entries.find((e) => e.id === id)?.status
-
-  const judge = () => {
-    setPhase('loading')
-    timer.current = setTimeout(() => setPhase('done'), 700)
+  const onDrop = (e) => {
+    e.preventDefault()
+    setDragOver(false)
+    const id = e.dataTransfer.getData('text/plain')
+    if (receipts.some((r) => r.id === id)) place(id)
   }
 
   return (
     <div className="container">
       <header className="page-head">
         <h1 className="page-title">영수증 판정</h1>
-        <p className="page-sub">실제 앱에서는 사진을 찍습니다. 데모에서는 예시 영수증을 골라 주세요.</p>
+        <p className="page-sub">영수증을 판정대로 끌어다 놓거나, 눌러서 올려 보세요.</p>
       </header>
 
       <div className="judge">
-        <section>
-          <p className="label">영수증 {receipts.length}건</p>
-          <ul className="row-list">
-            {receipts.map((r) => (
-              <li key={r.id}>
-                <button
-                  className={r.id === selectedId ? 'row selected' : 'row'}
-                  onClick={() => pick(r.id)}
-                  aria-pressed={r.id === selectedId}
-                >
-                  <span className="row-main">
-                    <span className="row-title">{r.item}</span>
-                    <span className="row-sub">
-                      {r.vendor} · {r.date}
-                    </span>
-                  </span>
-                  <span className="row-side">
-                    <span className="row-amount">{won(r.amount)}</span>
-                    {statusOf(r.id) === 'added' && <span className="mini-tag">명세서에 있음</span>}
-                    {statusOf(r.id) === 'pending' && <span className="mini-tag warn">확인 요청 중</span>}
-                  </span>
-                </button>
-              </li>
-            ))}
+        <section aria-label="판정할 영수증">
+          <p className="label">영수증 {receipts.length}장</p>
+          <ul className="pile">
+            {receipts.map((r, i) => {
+              const status = statusOf(r.id)
+              return (
+                <li key={r.id} style={{ '--tilt': `${(i % 3) - 1}deg` }}>
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    draggable
+                    className={r.id === deskId ? 'pile-card on-desk' : 'pile-card'}
+                    aria-label={`${r.item} 판정대에 올리기${status ? (status === 'added' ? ' (명세서에 올림)' : ' (확인 요청함)') : ''}`}
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData('text/plain', r.id)
+                      e.dataTransfer.effectAllowed = 'move'
+                    }}
+                    onClick={() => place(r.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        place(r.id)
+                      }
+                    }}
+                  >
+                    <Receipt receipt={r} size="sm">
+                      {status ? <Stamp verdict={status === 'added' ? 'ok' : 'unsure'} size="sm" /> : null}
+                    </Receipt>
+                  </div>
+                </li>
+              )
+            })}
           </ul>
         </section>
 
-        <section className="result-panel" ref={resultRef} role="status" aria-live="polite">
-          <p className="label">판정 결과</p>
+        <section
+          ref={deskRef}
+          className={`desk${dragOver ? ' drag-over' : ''}`}
+          aria-label="판정대"
+          onDragOver={(e) => {
+            e.preventDefault()
+            e.dataTransfer.dropEffect = 'move'
+            if (!dragOver) setDragOver(true)
+          }}
+          onDragLeave={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) setDragOver(false)
+          }}
+          onDrop={onDrop}
+        >
+          <p className="label">판정대</p>
 
-          {!selected && (
-            <div className="panel empty-panel">
-              <p>왼쪽 목록에서 영수증을 고르면 여기에 결과가 나옵니다.</p>
+          {!onDesk && (
+            <div className="desk-empty">
+              <p className="desk-empty-title">여기에 영수증을 올려 주세요</p>
+              <p>끌어다 놓으면 도장이 찍혀요.</p>
             </div>
           )}
 
-          {selected && phase === 'idle' && (
-            <div className="panel">
-              <p className="panel-title">{selected.item}</p>
-              <p className="panel-sub">
-                {selected.vendor} · {won(selected.amount)}
-              </p>
-              <button className="btn btn-dark" onClick={judge}>
-                판정하기
-              </button>
-            </div>
-          )}
+          <p className="sr-only" role="status" aria-live="polite">
+            {onDesk && phase === 'stamped'
+              ? `${onDesk.item}: ${VERDICT[onDesk.verdict].stamp}, ${VERDICT[onDesk.verdict].label}`
+              : ''}
+          </p>
 
-          {selected && phase === 'loading' && (
-            <div className="panel">
-              <p className="loading">
-                <span className="spinner" aria-hidden="true" />
-                예시 판정 불러오는 중…
-              </p>
-            </div>
-          )}
+          {onDesk && (
+            <div className="desk-body">
+              <div key={onDesk.id} className={phase === 'stamped' ? 'desk-paper thud' : 'desk-paper'}>
+                <Receipt receipt={onDesk} size="lg">
+                  {phase === 'stamped' && <Stamp verdict={onDesk.verdict} size="lg" slam />}
+                </Receipt>
+              </div>
 
-          {selected && phase === 'done' && (
-            <ResultCard receipt={selected} alreadyAdded={alreadyAdded} onAdd={onAdd} onGoStatement={onGoStatement} />
+              {phase === 'placed' && <p className="desk-wait">규정을 대조하는 중이에요 (예시)</p>}
+
+              {phase === 'stamped' && (
+                <Memo receipt={onDesk} status={statusOf(onDesk.id)} onAdd={onAdd} onGoStatement={onGoStatement} />
+              )}
+            </div>
           )}
         </section>
       </div>
@@ -104,13 +129,15 @@ export default function Judge({ entries, onAdd, onGoStatement }) {
   )
 }
 
-function ResultCard({ receipt, alreadyAdded, onAdd, onGoStatement }) {
-  return (
-    <div className={`panel result ${receipt.verdict}`}>
-      <StatusPill verdict={receipt.verdict} />
-      <p className="panel-title">{receipt.item}</p>
+function Memo({ receipt, status, onAdd, onGoStatement }) {
+  const v = VERDICT[receipt.verdict]
 
-      <dl className="facts">
+  return (
+    <div className="memo">
+      <p className={`memo-verdict text-${v.tone}`}>
+        {v.stamp} · {v.label}
+      </p>
+      <dl className="memo-facts">
         <div>
           <dt>분류</dt>
           <dd>{receipt.category}</dd>
@@ -125,21 +152,21 @@ function ResultCard({ receipt, alreadyAdded, onAdd, onGoStatement }) {
         </div>
       </dl>
 
-      <div className="actions">
-        {alreadyAdded ? (
-          <button className="btn btn-ghost" onClick={onGoStatement}>
-            명세서에서 보기 →
+      <div className="memo-actions">
+        {status ? (
+          <button className="btn btn-line" onClick={onGoStatement}>
+            {status === 'added' ? '명세서에서 보기' : '확인 요청 보기'}
           </button>
         ) : receipt.verdict === 'ok' ? (
-          <button className="btn btn-dark" onClick={() => onAdd(receipt, 'added')}>
-            명세서에 추가
+          <button className="btn btn-ink" onClick={() => onAdd(receipt, 'added')}>
+            명세서에 올리기
           </button>
         ) : receipt.verdict === 'unsure' ? (
-          <button className="btn btn-dark" onClick={() => onAdd(receipt, 'pending')}>
+          <button className="btn btn-ink" onClick={() => onAdd(receipt, 'pending')}>
             원청에 확인 요청
           </button>
         ) : (
-          <p className="note">산안비가 아닌 일반 공사비로 처리하세요. 명세서에는 추가할 수 없습니다.</p>
+          <p className="note">산안비로는 처리할 수 없어서 명세서에 넣지 않아요. 일반 공사비로 넣어 주세요.</p>
         )}
       </div>
     </div>

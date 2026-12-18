@@ -38,7 +38,7 @@ export default function Dashboard({ entries }) {
       <section className="block">
         <p className="label">하청별 집행 현황</p>
         <div className="table-wrap">
-          <table>
+          <table className="ledger">
             <thead>
               <tr>
                 <th scope="col">업체</th>
@@ -65,8 +65,8 @@ export default function Dashboard({ entries }) {
                   <tr key={r.id} className={r.id === 'me' ? 'me' : undefined}>
                     <td className="strong-cell">{r.name}</td>
                     <td className="muted">{r.trade}</td>
-                    <td className="num">{won(r.budget)}</td>
-                    <td className="num">{won(r.spent)}</td>
+                    <td className="num mono">{won(r.budget)}</td>
+                    <td className="num mono">{won(r.spent)}</td>
                     <td>
                       <span className="meter" role="img" aria-label={`집행률 ${rate}%`}>
                         <span style={{ width: `${Math.min(rate, 100)}%` }} />
@@ -84,19 +84,19 @@ export default function Dashboard({ entries }) {
       </section>
 
       <section className="block">
-        <p className="label">알림</p>
+        <p className="label">지적 사항</p>
         <ul className="feed">
           {mine.pending > 0 && (
             <li>
-              <i className="dot unsure" aria-hidden="true" />
+              <span className="mark text-unsure" aria-hidden="true">※</span>
               <span>
-                <strong>우리 회사(데모)</strong> 확인 요청 {mine.pending}건이 승인을 기다리고 있습니다.
+                <strong>우리 회사(데모)</strong> 확인 요청 {mine.pending}건이 승인을 기다리고 있어요.
               </span>
             </li>
           )}
           {alerts.map((a) => (
             <li key={a.id}>
-              <i className={`dot ${a.tone}`} aria-hidden="true" />
+              <span className={`mark text-${a.tone}`} aria-hidden="true">※</span>
               <span>
                 <strong>{a.company}</strong> {a.text}
               </span>
