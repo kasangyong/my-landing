@@ -4,9 +4,9 @@
 export const BASIS = '건설업 산업안전보건관리비 계상 및 사용기준(고시)'
 
 export const VERDICT = {
-  ok: { label: '사용 가능', icon: '✅', tone: 'ok' },
-  no: { label: '사용 불가', icon: '❌', tone: 'no' },
-  unsure: { label: '확인 필요', icon: '⚠️', tone: 'unsure' },
+  ok: { label: '사용 가능', tone: 'ok' },
+  no: { label: '사용 불가', tone: 'no' },
+  unsure: { label: '확인 필요', tone: 'unsure' },
 }
 
 export const receipts = [

@@ -8,7 +8,7 @@ export const subcontractors = [
 ]
 
 export const alerts = [
-  { id: 'a1', company: '한빛설비', text: '공구 구매 영수증 2건이 산안비로 올라왔습니다.' },
-  { id: 'a2', company: '단단철근', text: '행사용 물품으로 보이는 지출 1건이 있습니다.' },
-  { id: 'a3', company: '누리도장', text: '공정률 대비 집행률이 낮습니다 (13%). 안전시설 누락 여부를 확인하세요.' },
+  { id: 'a1', tone: 'no', company: '한빛설비', text: '공구 구매 영수증 2건이 산안비로 올라왔습니다.' },
+  { id: 'a2', tone: 'no', company: '단단철근', text: '행사용 물품으로 보이는 지출 1건이 있습니다.' },
+  { id: 'a3', tone: 'unsure', company: '누리도장', text: '공정률 대비 집행률이 낮습니다 (13%). 안전시설 누락 여부를 확인하세요.' },
 ]

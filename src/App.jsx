@@ -3,6 +3,7 @@ import Intro from './components/Intro.jsx'
 import Judge from './components/Judge.jsx'
 import Statement from './components/Statement.jsx'
 import Dashboard from './components/Dashboard.jsx'
+import Logo from './components/Logo.jsx'
 
 const TABS = [
   { id: 'intro', label: '소개' },
@@ -16,6 +17,11 @@ export default function App() {
   // 명세서에 담긴 항목: { ...receipt, status: 'added' | 'pending' }
   const [entries, setEntries] = useState([])
 
+  const go = (id) => {
+    setTab(id)
+    window.scrollTo({ top: 0 })
+  }
+
   const addEntry = (receipt, status) => {
     setEntries((prev) =>
       prev.some((e) => e.id === receipt.id) ? prev : [...prev, { ...receipt, status }],
@@ -26,36 +32,43 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="topbar">
-        <button className="brand" onClick={() => setTab('intro')}>
-          세이프북
-        </button>
-        <nav className="tabs" aria-label="화면 이동">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              className={tab === t.id ? 'tab active' : 'tab'}
-              aria-current={tab === t.id ? 'page' : undefined}
-              onClick={() => setTab(t.id)}
-            >
-              {t.label}
-              {t.id === 'statement' && entries.length > 0 && (
-                <span className="badge">{entries.length}</span>
-              )}
+      <div className="announce">
+        <span className="announce-tag">Prototype</span>
+        판정과 회사 정보는 모두 예시 데이터입니다. 실제 법적 판단이 아닙니다.
+      </div>
+
+      <header className="nav">
+        <div className="nav-inner">
+          <button className="brand" onClick={() => go('intro')}>
+            <Logo />
+            세이프북
+          </button>
+          <nav className="tabs" aria-label="화면 이동">
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                className={tab === t.id ? 'tab active' : 'tab'}
+                aria-current={tab === t.id ? 'page' : undefined}
+                onClick={() => go(t.id)}
+              >
+                {t.label}
+                {t.id === 'statement' && entries.length > 0 && <span className="count">{entries.length}</span>}
+              </button>
+            ))}
+          </nav>
+          {tab === 'intro' && (
+            <button className="btn btn-dark nav-cta" onClick={() => go('judge')}>
+              데모 시작
             </button>
-          ))}
-        </nav>
+          )}
+        </div>
       </header>
 
-      <div className="notice">프로토타입입니다. 모든 판정과 회사 정보는 예시 데이터이며 실제 법적 판단이 아닙니다.</div>
-
-      <main className="content">
-        {tab === 'intro' && <Intro onStart={() => setTab('judge')} />}
-        {tab === 'judge' && (
-          <Judge entries={entries} onAdd={addEntry} onGoStatement={() => setTab('statement')} />
-        )}
+      <main className={tab === 'intro' ? 'page page-intro' : 'page'}>
+        {tab === 'intro' && <Intro onStart={() => go('judge')} />}
+        {tab === 'judge' && <Judge entries={entries} onAdd={addEntry} onGoStatement={() => go('statement')} />}
         {tab === 'statement' && (
-          <Statement entries={entries} onRemove={removeEntry} onGoJudge={() => setTab('judge')} />
+          <Statement entries={entries} onRemove={removeEntry} onGoJudge={() => go('judge')} />
         )}
         {tab === 'dashboard' && <Dashboard entries={entries} />}
       </main>
