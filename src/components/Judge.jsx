@@ -47,10 +47,10 @@ export default function Judge({ entries, onAdd, onGoStatement }) {
         <section aria-label="판정할 영수증">
           <p className="label">영수증 {receipts.length}장</p>
           <ul className="pile">
-            {receipts.map((r, i) => {
+            {receipts.map((r) => {
               const status = statusOf(r.id)
               return (
-                <li key={r.id} style={{ '--tilt': `${(i % 3) - 1}deg` }}>
+                <li key={r.id}>
                   <div
                     role="button"
                     tabIndex={0}

@@ -46,14 +46,6 @@ export default function App() {
 
   return (
     <div className="app">
-      {/* 도장 잉크 번짐 효과용 SVG 필터 */}
-      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
-        <filter id="ink">
-          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" result="noise" />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.6" />
-        </filter>
-      </svg>
-
       <div className="announce">
         <span className="announce-tag">시제품</span>
         화면 속 영수증, 판정, 회사 이름은 모두 예시예요. 실제 법적 판단이 아니에요.
