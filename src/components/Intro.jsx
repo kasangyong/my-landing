@@ -1,7 +1,6 @@
-import { receipts } from '../data/receipts.js'
+import { useEffect } from 'react'
 import { faq } from '../data/content.js'
-import Receipt from './Receipt.jsx'
-import Stamp from './Stamp.jsx'
+import HeroDemo from './HeroDemo.jsx'
 import Waitlist from './Waitlist.jsx'
 
 const WHY = [
@@ -28,9 +27,33 @@ const STEPS = [
   { no: '4', title: '공유', body: '원청은 하청별 집행 현황을 한 화면에서 봐요.' },
 ]
 
+// 스크롤해서 화면에 들어온 섹션을 아래에서 위로 떠오르게 한다
+function useReveal() {
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!('IntersectionObserver' in window)) return
+    const els = [...document.querySelectorAll('main .section')]
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('in')
+            io.unobserve(e.target)
+          }
+        })
+      },
+      { threshold: 0.12 },
+    )
+    els.forEach((el) => {
+      el.classList.add('reveal')
+      io.observe(el)
+    })
+    return () => io.disconnect()
+  }, [])
+}
+
 export default function Intro({ onStart }) {
-  // 히어로에 보여 줄 영수증: 착공식 손님용 안전모 (부적합)
-  const sample = receipts.find((r) => r.id === 'r3')
+  useReveal()
 
   return (
     <>
@@ -56,14 +79,7 @@ export default function Intro({ onStart }) {
           </div>
         </div>
 
-        <figure className="hero-figure">
-          <Receipt receipt={sample} size="lg">
-            <Stamp verdict={sample.verdict} size="lg" slam />
-          </Receipt>
-          <figcaption>
-            착공식 손님에게 줄 안전모는 <strong>부적합</strong>이에요. 근로자 보호와 관계없는 기념품이라서요.
-          </figcaption>
-        </figure>
+        <HeroDemo />
       </section>
 
       <section className="section container">
