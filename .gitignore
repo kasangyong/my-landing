@@ -155,3 +155,6 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# 로컬 리서치 문서 (퍼블릭 레포에 올리지 않음)
+창업아이디어_리서치_*.md
